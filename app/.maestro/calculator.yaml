@@ -1,0 +1,19 @@
+# Android only: the calculator tab is hidden on iOS (App Review guideline 1.4.2). Needs a completed onboarding (run en.yaml first).
+appId: ${APP_ID}
+name: Calculator math
+---
+- launchApp
+- tapOn: "Calculator"
+- tapOn:
+    id: "calc-vial"
+- inputText: "5"
+- tapOn:
+    id: "calc-water"
+- inputText: "2"
+- tapOn:
+    id: "calc-dose"
+- inputText: "0.25"
+- assertVisible:
+    id: "calc-units"
+    text: "10"
+- takeScreenshot: en-09-calculator

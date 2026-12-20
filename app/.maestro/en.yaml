@@ -1,0 +1,91 @@
+# Full user flow on a fresh install (en). Run: maestro test -e APP_ID=<bundle id> .maestro/en.yaml
+appId: ${APP_ID}
+name: Vialog core flow (en)
+---
+- launchApp:
+    clearState: true
+- takeScreenshot: en-01-welcome
+- tapOn: "Get started"
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "Continue"
+- assertVisible: "I understand"
+- tapOn: "I understand"
+# soft paywall: buy button must be on screen without scrolling
+- assertVisible: "Vialog Pro"
+- assertVisible: "Start free trial"
+- takeScreenshot: en-02-paywall
+- tapOn: "Not now"
+# first medication
+- tapOn: ".*Add medication"
+- tapOn: "Semaglutide"
+- tapOn:
+    id: "med-dose"
+- inputText: "0.5"
+- takeScreenshot: en-03-medication-form
+- tapOn: "Save"
+# log a dose with site + side effect + hunger
+- tapOn: "Log dose"
+- tapOn: "Least recently used.*"
+- tapOn: "Nausea"
+- tapOn: "3"
+- takeScreenshot: en-04-dose-form
+- tapOn: "Save"
+- assertVisible: "Logged at.*"
+- takeScreenshot: en-05-today
+# free limit opens paywall, simulated purchase unlocks Pro
+- tapOn: ".*Add medication"
+- assertVisible: "Start free trial"
+- tapOn: "Start free trial"
+# second medication with vial inventory (Pro)
+- tapOn: ".*Add medication"
+- tapOn:
+    id: "med-name"
+- inputText: "Test B"
+- tapOn:
+    id: "med-dose"
+- inputText: "2"
+- tapOn: "Every N days"
+- scrollUntilVisible:
+    element:
+      id: "vial-switch"
+- tapOn:
+    id: "vial-switch"
+- scrollUntilVisible:
+    element:
+      id: "vial-total"
+- tapOn:
+    id: "vial-total"
+- inputText: "10"
+- tapOn: "Save"
+- scrollUntilVisible:
+    element: "Log dose"
+- tapOn: "Log dose"
+- tapOn: "Save"
+- scrollUntilVisible:
+    element: "4 doses left.*"
+# history, then long-press delete restores the vial
+- tapOn: "Log"
+- assertVisible: "Semaglutide · 0.5 mg"
+- takeScreenshot: en-06-history
+- longPressOn: "Test B · 2 mg"
+- tapOn: "(?i)(delete)"
+- assertNotVisible: "Test B · 2 mg"
+- tapOn: "Today"
+- scrollUntilVisible:
+    element: "5 doses left.*"
+# progress + settings
+- tapOn: "Progress"
+- tapOn:
+    id: "weight-input"
+- inputText: "80"
+- tapOn:
+    id: "weight-add"
+- takeScreenshot: en-07-progress
+- tapOn: "Settings"
+- assertVisible: "You're Pro.*"
+- takeScreenshot: en-08-settings
+# data survives an app restart
+- stopApp
+- launchApp
+- assertVisible: "Logged at.*"

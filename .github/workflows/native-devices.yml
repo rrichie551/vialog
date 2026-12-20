@@ -1,0 +1,109 @@
+# Real native builds tested on iOS simulators and Android emulators with Maestro.
+# iOS runs on macOS (simulators need it); Android runs on Linux with KVM (same emulator, 1x instead of 10x billed minutes).
+# Runs on manual trigger and on version tags, so it doesn't eat Actions minutes on every push.
+name: Native device tests
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+env:
+  EXPO_PUBLIC_ALLOW_MOCK_PURCHASES: '1'   # test builds only: simulated purchases, no RevenueCat key
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: npm ci
+      - name: Prebuild native iOS project
+        run: npx expo prebuild --platform ios --clean
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Vialog.xcworkspace -scheme Vialog -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO | tail -50
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run flows on small and large iPhones
+        run: |
+          APP=ios/build/Build/Products/Release-iphonesimulator/Vialog.app
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']];print(r[-1]['identifier'])")
+          TYPES=$(xcrun simctl list devicetypes -j | python3 -c "
+          import json,sys;n=[d['name'] for d in json.load(sys.stdin)['devicetypes']]
+          se=[x for x in n if x.startswith('iPhone SE')];big=[x for x in n if 'Pro Max' in x];mid=[x for x in n if x.startswith('iPhone 1') and x[-1].isdigit() and 'Plus' not in x and 'Pro' not in x]
+          print('|'.join([se[-1],mid[-1] if mid else n[0],big[-1]]))")
+          echo "Runtime $RUNTIME, devices $TYPES"
+          FAIL=0
+          IFS='|'; for T in $TYPES; do
+            UDID=$(xcrun simctl create "test-$T" "$T" "$RUNTIME")
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" "$APP"
+            OUT="$GITHUB_WORKSPACE/native-out/ios/${T// /_}"; mkdir -p "$OUT"
+            for F in en es; do
+              (cd "$OUT" && maestro --device "$UDID" test -e APP_ID=app.vialog.ios "$GITHUB_WORKSPACE/app/.maestro/$F.yaml" --format junit --output "$OUT/$F-junit.xml") || FAIL=1
+            done
+            xcrun simctl shutdown "$UDID"
+          done
+          exit $FAIL
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: ios-screenshots, path: native-out, retention-days: 14 }
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:   # 320dp small phone, modern phone, tablet
+          - { name: small-phone, profile: Nexus S }
+          - { name: pixel-7, profile: pixel_7 }
+          - { name: tablet, profile: pixel_tablet }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm ci
+        working-directory: app
+      - name: Prebuild and build release APK (x86_64 for the emulator)
+        working-directory: app
+        run: |
+          npx expo prebuild --platform android --clean
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run flows on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          script: |
+            adb install app/android/app/build/outputs/apk/release/app-release.apk
+            mkdir -p native-out/android/${{ matrix.name }}
+            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/en.yaml $GITHUB_WORKSPACE/app/.maestro/calculator.yaml $GITHUB_WORKSPACE/app/.maestro/es.yaml --format junit --output junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.name }}-screenshots
+          path: native-out
+          retention-days: 14

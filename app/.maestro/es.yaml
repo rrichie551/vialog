@@ -1,0 +1,92 @@
+# Full user flow on a fresh install (es). Run: maestro test -e APP_ID=<bundle id> .maestro/es.yaml
+appId: ${APP_ID}
+name: Vialog core flow (es)
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Español'
+- takeScreenshot: es-01-welcome
+- tapOn: "Empezar"
+- tapOn: "Continuar"
+- tapOn: "Continuar"
+- tapOn: "Continuar"
+- assertVisible: "Entendido"
+- tapOn: "Entendido"
+# soft paywall: buy button must be on screen without scrolling
+- assertVisible: "Vialog Pro"
+- assertVisible: "Empezar prueba gratis"
+- takeScreenshot: es-02-paywall
+- tapOn: "Ahora no"
+# first medication
+- tapOn: ".*Agregar medicamento"
+- tapOn: "Semaglutida"
+- tapOn:
+    id: "med-dose"
+- inputText: "0.5"
+- takeScreenshot: es-03-medication-form
+- tapOn: "Guardar"
+# log a dose with site + side effect + hunger
+- tapOn: "Registrar dosis"
+- tapOn: "Menos usada recientemente.*"
+- tapOn: "Náusea"
+- tapOn: "3"
+- takeScreenshot: es-04-dose-form
+- tapOn: "Guardar"
+- assertVisible: "Registrada a las.*"
+- takeScreenshot: es-05-today
+# free limit opens paywall, simulated purchase unlocks Pro
+- tapOn: ".*Agregar medicamento"
+- assertVisible: "Empezar prueba gratis"
+- tapOn: "Empezar prueba gratis"
+# second medication with vial inventory (Pro)
+- tapOn: ".*Agregar medicamento"
+- tapOn:
+    id: "med-name"
+- inputText: "Test B"
+- tapOn:
+    id: "med-dose"
+- inputText: "2"
+- tapOn: "Cada N días"
+- scrollUntilVisible:
+    element:
+      id: "vial-switch"
+- tapOn:
+    id: "vial-switch"
+- scrollUntilVisible:
+    element:
+      id: "vial-total"
+- tapOn:
+    id: "vial-total"
+- inputText: "10"
+- tapOn: "Guardar"
+- scrollUntilVisible:
+    element: "Registrar dosis"
+- tapOn: "Registrar dosis"
+- tapOn: "Guardar"
+- scrollUntilVisible:
+    element: "4 dosis restantes.*"
+# history, then long-press delete restores the vial
+- tapOn: "Registro"
+- assertVisible: "Semaglutida · 0.5 mg"
+- takeScreenshot: es-06-history
+- longPressOn: "Test B · 2 mg"
+- tapOn: "(?i)(eliminar)"
+- assertNotVisible: "Test B · 2 mg"
+- tapOn: "Hoy"
+- scrollUntilVisible:
+    element: "5 dosis restantes.*"
+# progress + settings
+- tapOn: "Progreso"
+- tapOn:
+    id: "weight-input"
+- inputText: "80"
+- tapOn:
+    id: "weight-add"
+- takeScreenshot: es-07-progress
+- tapOn: "Ajustes"
+- assertVisible: "Eres Pro.*"
+- takeScreenshot: es-08-settings
+# data survives an app restart
+- stopApp
+- launchApp
+- assertVisible: "Registrada a las.*"
