@@ -89,6 +89,11 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: npm ci
         working-directory: app
+      - name: Pre-install the NDK (retry: a corrupt download failed a run)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for i in 1 2 3; do yes | "$SDKM" "ndk;27.1.12297006" >/dev/null && break; rm -rf "$ANDROID_HOME/ndk/27.1.12297006"; sleep 10; done
+          ls "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
       - name: Prebuild and build release APK (x86_64 for the emulator)
         working-directory: app
         run: |
