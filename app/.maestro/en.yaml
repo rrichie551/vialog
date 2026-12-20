@@ -4,6 +4,14 @@ name: Vialog core flow (en)
 ---
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: "(Wait|Close app)"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible: "Get started"
+    timeout: 60000
 - takeScreenshot: en-01-welcome
 - tapOn: "Get started"
 - tapOn: "Continue"
@@ -22,7 +30,10 @@ name: Vialog core flow (en)
 - tapOn:
     id: "med-dose"
 - inputText: "0.5"
+- hideKeyboard
 - takeScreenshot: en-03-medication-form
+- scrollUntilVisible:
+    element: "Save"
 - tapOn: "Save"
 # log a dose with site + side effect + hunger
 - tapOn: "Log dose"
@@ -30,6 +41,8 @@ name: Vialog core flow (en)
 - tapOn: "Nausea"
 - tapOn: "3"
 - takeScreenshot: en-04-dose-form
+- scrollUntilVisible:
+    element: "Save"
 - tapOn: "Save"
 - assertVisible: "Logged at.*"
 - takeScreenshot: en-05-today
@@ -42,9 +55,11 @@ name: Vialog core flow (en)
 - tapOn:
     id: "med-name"
 - inputText: "Test B"
+- hideKeyboard
 - tapOn:
     id: "med-dose"
 - inputText: "2"
+- hideKeyboard
 - tapOn: "Every N days"
 - scrollUntilVisible:
     element:
@@ -57,10 +72,15 @@ name: Vialog core flow (en)
 - tapOn:
     id: "vial-total"
 - inputText: "10"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save"
 - tapOn: "Save"
 - scrollUntilVisible:
     element: "Log dose"
 - tapOn: "Log dose"
+- scrollUntilVisible:
+    element: "Save"
 - tapOn: "Save"
 - scrollUntilVisible:
     element: "4 doses left.*"
@@ -79,6 +99,7 @@ name: Vialog core flow (en)
 - tapOn:
     id: "weight-input"
 - inputText: "80"
+- hideKeyboard
 - tapOn:
     id: "weight-add"
 - takeScreenshot: en-07-progress

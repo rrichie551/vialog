@@ -4,6 +4,14 @@ name: Vialog core flow (es)
 ---
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: "(Wait|Close app)"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible: "Español"
+    timeout: 60000
 - tapOn: 'Español'
 - takeScreenshot: es-01-welcome
 - tapOn: "Empezar"
@@ -23,7 +31,10 @@ name: Vialog core flow (es)
 - tapOn:
     id: "med-dose"
 - inputText: "0.5"
+- hideKeyboard
 - takeScreenshot: es-03-medication-form
+- scrollUntilVisible:
+    element: "Guardar"
 - tapOn: "Guardar"
 # log a dose with site + side effect + hunger
 - tapOn: "Registrar dosis"
@@ -31,6 +42,8 @@ name: Vialog core flow (es)
 - tapOn: "Náusea"
 - tapOn: "3"
 - takeScreenshot: es-04-dose-form
+- scrollUntilVisible:
+    element: "Guardar"
 - tapOn: "Guardar"
 - assertVisible: "Registrada a las.*"
 - takeScreenshot: es-05-today
@@ -43,9 +56,11 @@ name: Vialog core flow (es)
 - tapOn:
     id: "med-name"
 - inputText: "Test B"
+- hideKeyboard
 - tapOn:
     id: "med-dose"
 - inputText: "2"
+- hideKeyboard
 - tapOn: "Cada N días"
 - scrollUntilVisible:
     element:
@@ -58,10 +73,15 @@ name: Vialog core flow (es)
 - tapOn:
     id: "vial-total"
 - inputText: "10"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Guardar"
 - tapOn: "Guardar"
 - scrollUntilVisible:
     element: "Registrar dosis"
 - tapOn: "Registrar dosis"
+- scrollUntilVisible:
+    element: "Guardar"
 - tapOn: "Guardar"
 - scrollUntilVisible:
     element: "4 dosis restantes.*"
@@ -80,6 +100,7 @@ name: Vialog core flow (es)
 - tapOn:
     id: "weight-input"
 - inputText: "80"
+- hideKeyboard
 - tapOn:
     id: "weight-add"
 - takeScreenshot: es-07-progress

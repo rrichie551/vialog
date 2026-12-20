@@ -3,16 +3,27 @@ appId: ${APP_ID}
 name: Calculator math
 ---
 - launchApp
+- runFlow:
+    when:
+      visible: "(Wait|Close app)"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible: "Calculator"
+    timeout: 60000
 - tapOn: "Calculator"
 - tapOn:
     id: "calc-vial"
 - inputText: "5"
+- hideKeyboard
 - tapOn:
     id: "calc-water"
 - inputText: "2"
+- hideKeyboard
 - tapOn:
     id: "calc-dose"
 - inputText: "0.25"
+- hideKeyboard
 - assertVisible:
     id: "calc-units"
     text: "10"

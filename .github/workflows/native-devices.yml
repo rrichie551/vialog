@@ -32,7 +32,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace ios/Vialog.xcworkspace -scheme Vialog -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO | tail -50
+            -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1 || { grep -nE "error:|fatal error|Command PhaseScript" xcodebuild.log | sort -u -t: -k3 | head -60; tail -40 xcodebuild.log; exit 1; }
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -53,7 +53,7 @@ jobs:
             xcrun simctl install "$UDID" "$APP"
             OUT="$GITHUB_WORKSPACE/native-out/ios/${T// /_}"; mkdir -p "$OUT"
             for F in en es; do
-              (cd "$OUT" && maestro --device "$UDID" test -e APP_ID=app.vialog.ios "$GITHUB_WORKSPACE/app/.maestro/$F.yaml" --format junit --output "$OUT/$F-junit.xml") || FAIL=1
+              (cd "$OUT" && maestro --device "$UDID" test -e APP_ID=app.vialog.ios "$GITHUB_WORKSPACE/app/.maestro/$F.yaml" --format junit --output "$OUT/$F-junit.xml") || { FAIL=1; echo "::group::$T $F failed: on-screen text"; maestro --device "$UDID" hierarchy 2>/dev/null | grep -oE '"(accessibilityText|text|resource-id)" *: *"[^"]+"' | head -80; echo "::endgroup::"; }
             done
             xcrun simctl shutdown "$UDID"
           done
@@ -116,10 +116,7 @@ jobs:
           disable-animations: true
           script: |
             adb install vialog.apk
-            mkdir -p native-out/android/${{ matrix.name }}
-            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/en.yaml --format junit --output en-junit.xml
-            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/calculator.yaml --format junit --output calc-junit.xml
-            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/es.yaml --format junit --output es-junit.xml
+            bash app/.maestro/run-android.sh $GITHUB_WORKSPACE/native-out/android/${{ matrix.name }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
