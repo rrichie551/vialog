@@ -112,7 +112,9 @@ jobs:
           script: |
             adb install vialog.apk
             mkdir -p native-out/android/${{ matrix.name }}
-            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/en.yaml $GITHUB_WORKSPACE/app/.maestro/calculator.yaml $GITHUB_WORKSPACE/app/.maestro/es.yaml --format junit --output junit.xml
+            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/en.yaml --format junit --output en-junit.xml
+            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/calculator.yaml --format junit --output calc-junit.xml
+            cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/es.yaml --format junit --output es-junit.xml
       - if: always()
         uses: actions/upload-artifact@v4
         with:
