@@ -2,8 +2,12 @@
 # Runs the Maestro flows on a booted emulator; on failure prints what was on screen.
 # Usage: run-android.sh <out-dir>
 set -u
-OUT="$1"; mkdir -p "$OUT"; cd "$OUT"
 DIR="$(cd "$(dirname "$0")" && pwd)"
+OUT="$1"; mkdir -p "$OUT"; cd "$OUT"
+# Slow CI emulators often raise "System UI / Pixel Launcher isn't responding" over the app.
+adb shell settings put global hide_error_dialogs 1
+adb shell input keyevent KEYCODE_HOME
+sleep 20
 status=0
 for f in en calculator es; do
   if ! maestro test -e APP_ID=app.vialog.android "$DIR/$f.yaml" --format junit --output "$f-junit.xml"; then
