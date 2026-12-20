@@ -20,6 +20,10 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - name: Use the newest installed Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1); echo "Using $X"; sudo xcode-select -s "$X"
+          xcodebuild -version
       - run: npm ci
       - name: Prebuild native iOS project
         run: npx expo prebuild --platform ios --clean
@@ -74,6 +78,11 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - name: Free disk space (emulator images need several GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules /usr/share/swift
+          docker system prune -af >/dev/null 2>&1 || true
+          df -h /
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -85,6 +94,9 @@ jobs:
         run: |
           npx expo prebuild --platform android --clean
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/vialog.apk"
+          ./gradlew clean --no-daemon -q || true
+          rm -rf ~/.gradle/caches/transforms-* ~/.gradle/caches/build-cache-* ; df -h /
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -98,7 +110,7 @@ jobs:
           profile: ${{ matrix.profile }}
           disable-animations: true
           script: |
-            adb install app/android/app/build/outputs/apk/release/app-release.apk
+            adb install vialog.apk
             mkdir -p native-out/android/${{ matrix.name }}
             cd native-out/android/${{ matrix.name }} && maestro test -e APP_ID=app.vialog.android $GITHUB_WORKSPACE/app/.maestro/en.yaml $GITHUB_WORKSPACE/app/.maestro/calculator.yaml $GITHUB_WORKSPACE/app/.maestro/es.yaml --format junit --output junit.xml
       - if: always()
