@@ -4,6 +4,12 @@
 name: Native device tests
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Which devices to test
+        type: choice
+        options: [all, ios, android]
+        default: all
   push:
     tags: ['v*']
 env:
@@ -11,6 +17,7 @@ env:
   MAESTRO_CLI_NO_ANALYTICS: '1'
 jobs:
   ios:
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'android'
     runs-on: macos-26
     timeout-minutes: 90
     defaults: { run: { working-directory: app } }
@@ -63,6 +70,7 @@ jobs:
         with: { name: ios-screenshots, path: native-out, retention-days: 14 }
 
   android:
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:

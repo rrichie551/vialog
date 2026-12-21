@@ -24,6 +24,9 @@ name: Calculator math
     id: "calc-dose"
 - inputText: "0.25"
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "calc-units"
 - assertVisible:
     id: "calc-units"
     text: "10"

@@ -23,7 +23,15 @@ name: Vialog core flow (en)
 - assertVisible: "Vialog Pro"
 - assertVisible: "Start free trial"
 - takeScreenshot: en-02-paywall
+- waitForAnimationToEnd
 - tapOn: "Not now"
+# the sheet can still be sliding in on slow emulators: tap again if it stayed
+- runFlow:
+    when:
+      visible: "Start free trial"
+    commands:
+      - waitForAnimationToEnd
+      - tapOn: "Not now"
 # first medication
 - tapOn: ".*Add medication"
 - tapOn: "Semaglutide"
@@ -37,8 +45,14 @@ name: Vialog core flow (en)
 - tapOn: "Save"
 # log a dose with site + side effect + hunger
 - tapOn: "Log dose"
+- scrollUntilVisible:
+    element: "Least recently used.*"
 - tapOn: "Least recently used.*"
+- scrollUntilVisible:
+    element: "Nausea"
 - tapOn: "Nausea"
+- scrollUntilVisible:
+    element: "3"
 - tapOn: "3"
 - takeScreenshot: en-04-dose-form
 - scrollUntilVisible:
