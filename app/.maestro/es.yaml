@@ -4,6 +4,10 @@ name: Vialog core flow (es)
 ---
 - launchApp:
     clearState: true
+    # starting the trial asks for notification permission (for the trial-ending reminder);
+    # pre-grant it so the system prompt does not sit over the next form
+    permissions:
+      notifications: allow
 - runFlow:
     when:
       visible: "(Wait|Close app)"
@@ -88,6 +92,16 @@ name: Vialog core flow (es)
 - tapOn: ".*Agregar medicamento"
 - assertVisible: "Empezar prueba gratis"
 - tapOn: "Empezar prueba gratis"
+# if the notification prompt still shows, answer it, then let the paywall close
+- runFlow:
+    when:
+      visible: "(Allow|Permitir)"
+    commands:
+      - tapOn: "(Allow|Permitir)"
+- extendedWaitUntil:
+    notVisible: "Empezar prueba gratis"
+    timeout: 15000
+- waitForAnimationToEnd
 # second medication with vial inventory (Pro)
 - tapOn: ".*Agregar medicamento"
 # the sheet may still be sliding in: wait, type, and retype if the name did not land
