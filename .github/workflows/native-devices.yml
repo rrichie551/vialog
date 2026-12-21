@@ -47,11 +47,8 @@ jobs:
       - name: Run flows on small and large iPhones
         run: |
           APP=ios/build/Build/Products/Release-iphonesimulator/Vialog.app
-          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']];print(r[-1]['identifier'])")
-          TYPES=$(xcrun simctl list devicetypes -j | python3 -c "
-          import json,sys;n=[d['name'] for d in json.load(sys.stdin)['devicetypes']]
-          import re;se=[x for x in n if x.startswith('iPhone SE')] or [x for x in n if re.fullmatch(r'iPhone \d+e',x)] or [x for x in n if 'mini' in x];big=[x for x in n if 'Pro Max' in x];mid=[x for x in n if x.startswith('iPhone 1') and x[-1].isdigit() and 'Plus' not in x and 'Pro' not in x]
-          print('|'.join([se[-1],mid[-1] if mid else n[0],big[-1]]))")
+          PICK=$(python3 .maestro/pick-ios-sims.py)
+          RUNTIME=${PICK%%|*}; TYPES=${PICK#*|}
           echo "Runtime $RUNTIME, devices $TYPES"
           FAIL=0
           IFS='|'; for T in $TYPES; do

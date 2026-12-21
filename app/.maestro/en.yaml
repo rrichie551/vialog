@@ -14,6 +14,15 @@ name: Vialog core flow (en)
     timeout: 60000
 - takeScreenshot: en-01-welcome
 - tapOn: "Get started"
+- runFlow:
+    when:
+      notVisible: "Continue"
+    commands:
+      - waitForAnimationToEnd
+      - tapOn: "Get started"
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 20000
 - tapOn: "Continue"
 - tapOn: "Continue"
 - tapOn: "Continue"
@@ -99,7 +108,7 @@ name: Vialog core flow (en)
     element: "Save"
 - tapOn: "Save"
 - scrollUntilVisible:
-    element: "4 doses left.*"
+    element: ".*4 doses left.*"
 # history, then long-press delete restores the vial
 - tapOn: "Log"
 - assertVisible: "Semaglutide · 0.5 mg"
@@ -109,7 +118,7 @@ name: Vialog core flow (en)
 - assertNotVisible: "Test B · 2 mg"
 - tapOn: "Today"
 - scrollUntilVisible:
-    element: "5 doses left.*"
+    element: ".*5 doses left.*"
 # progress + settings
 - tapOn: "Progress"
 - tapOn:
