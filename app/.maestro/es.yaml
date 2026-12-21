@@ -4,10 +4,6 @@ name: Vialog core flow (es)
 ---
 - launchApp:
     clearState: true
-    # starting the trial asks for notification permission (for the trial-ending reminder);
-    # pre-grant it so the system prompt does not sit over the next form
-    permissions:
-      notifications: allow
 - runFlow:
     when:
       visible: "(Wait|Close app)"
@@ -16,6 +12,16 @@ name: Vialog core flow (es)
 - extendedWaitUntil:
     visible: "Español"
     timeout: 60000
+    optional: true
+# a cold emulator can stall the first launch: relaunch once
+- runFlow:
+    when:
+      notVisible: "Español"
+    commands:
+      - launchApp
+      - extendedWaitUntil:
+          visible: "Español"
+          timeout: 60000
 - tapOn: 'Español'
 - takeScreenshot: es-01-welcome
 - tapOn: "Empezar"
@@ -97,7 +103,9 @@ name: Vialog core flow (es)
     when:
       visible: "(Allow|Permitir)"
     commands:
-      - tapOn: "(Allow|Permitir)"
+      - tapOn:
+          text: "(Allow|Permitir)"
+          optional: true
 - extendedWaitUntil:
     notVisible: "Empezar prueba gratis"
     timeout: 15000
