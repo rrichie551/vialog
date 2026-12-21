@@ -58,22 +58,29 @@ name: Vialog core flow (en)
 - takeScreenshot: en-03-medication-form
 - scrollUntilVisible:
     element: "Save"
+- waitForAnimationToEnd
 - tapOn: "Save"
 # log a dose with site + side effect + hunger
 - tapOn: "Log dose"
 - scrollUntilVisible:
     element: "Least recently used.*"
+- waitForAnimationToEnd
 - tapOn: "Least recently used.*"
 - scrollUntilVisible:
     element: "Nausea"
+- waitForAnimationToEnd
 - tapOn: "Nausea"
 - scrollUntilVisible:
     element: "3"
+- waitForAnimationToEnd
 - tapOn: "3"
 - takeScreenshot: en-04-dose-form
-- scrollUntilVisible:
-    element: "Save"
-- tapOn: "Save"
+# a tap during scroll momentum can land on the footer and save early: only save if the form is still open
+- runFlow:
+    when:
+      visible: "Save"
+    commands:
+      - tapOn: "Save"
 - assertVisible: "Logged at.*"
 - takeScreenshot: en-05-today
 # free limit opens paywall, simulated purchase unlocks Pro
@@ -82,9 +89,19 @@ name: Vialog core flow (en)
 - tapOn: "Start free trial"
 # second medication with vial inventory (Pro)
 - tapOn: ".*Add medication"
+# the sheet may still be sliding in: wait, type, and retype if the name did not land
+- waitForAnimationToEnd
 - tapOn:
     id: "med-name"
 - inputText: "Test B"
+- runFlow:
+    when:
+      notVisible: "Test B"
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "med-name"
+      - inputText: "Test B"
 - runFlow: hide-kbd.yaml
 - tapOn:
     id: "med-dose"
@@ -92,30 +109,37 @@ name: Vialog core flow (en)
 - runFlow: hide-kbd.yaml
 - scrollUntilVisible:
     element: "Every N days"
+- waitForAnimationToEnd
 - tapOn: "Every N days"
 - scrollUntilVisible:
     element:
       id: "vial-switch"
+- waitForAnimationToEnd
 - tapOn:
     id: "vial-switch"
 - scrollUntilVisible:
     element:
       id: "vial-total"
+- waitForAnimationToEnd
 - tapOn:
     id: "vial-total"
 - inputText: "10"
 - runFlow: hide-kbd.yaml
 - scrollUntilVisible:
     element: "Save"
+- waitForAnimationToEnd
 - tapOn: "Save"
 - scrollUntilVisible:
     element: "Log dose"
+- waitForAnimationToEnd
 - tapOn: "Log dose"
 - scrollUntilVisible:
     element: "Save"
+- waitForAnimationToEnd
 - tapOn: "Save"
 - scrollUntilVisible:
     element: ".*4 doses left.*"
+- waitForAnimationToEnd
 # history, then long-press delete restores the vial
 - tapOn: "Log"
 - assertVisible: "Semaglutide · 0.5 mg"
@@ -126,6 +150,7 @@ name: Vialog core flow (en)
 - tapOn: "Today"
 - scrollUntilVisible:
     element: ".*5 doses left.*"
+- waitForAnimationToEnd
 # progress + settings
 - tapOn: "Progress"
 - tapOn:
