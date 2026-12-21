@@ -24,9 +24,14 @@ name: Vialog core flow (es)
 - extendedWaitUntil:
     visible: "Continuar"
     timeout: 20000
-- tapOn: "Continuar"
-- tapOn: "Continuar"
-- tapOn: "Continuar"
+# tap through the intro; a tap during a page slide can be swallowed, so keep going until the disclaimer shows
+- repeat:
+    times: 6
+    while:
+      notVisible: "Entendido"
+    commands:
+      - tapOn: "Continuar"
+      - waitForAnimationToEnd
 - assertVisible: "Entendido"
 - tapOn: "Entendido"
 # soft paywall: buy button must be on screen without scrolling

@@ -1,6 +1,7 @@
 """Print the last Maestro steps and their status from a --debug-output folder."""
-import glob, json, sys
-for f in sorted(glob.glob(sys.argv[1] + '/**/commands-*.json', recursive=True)):
+import json, os, sys
+files = [os.path.join(r, n) for r, _, ns in os.walk(sys.argv[1]) for n in ns if n.startswith('commands') and n.endswith('.json')]
+for f in sorted(files):
     rows = []
     for c in json.load(open(f)):
         cmd = c.get('command', {})

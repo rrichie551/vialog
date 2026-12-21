@@ -66,7 +66,7 @@ export const Row = ({ children, style }: { children: React.ReactNode; style?: Vi
 );
 
 export const Screen = ({ children, title, right, eyebrow }: { children: React.ReactNode; title?: string; right?: React.ReactNode; eyebrow?: string }) => (
-  <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+  <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
     {eyebrow ? <Text style={[font.sub, { marginBottom: 2 }]}>{eyebrow}</Text> : null}
     {title ? <Row style={{ justifyContent: 'space-between', marginBottom: 22 }}><Text style={font.h1}>{title}</Text>{right}</Row> : null}
     {children}
