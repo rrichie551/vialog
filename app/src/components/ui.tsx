@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle, ScrollView } from 'react-native';
+import React, { useId, useState } from 'react';
+import { InputAccessoryView, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle, ScrollView } from 'react-native';
 import { C, R, font } from '../theme';
 import Icon, { IconName } from './Icon';
 
@@ -35,13 +35,26 @@ export const Chips = ({ children }: { children: React.ReactNode }) => <View styl
 
 export const Field = ({ label, hint, ...p }: TextInputProps & { label: string; hint?: string }) => {
   const [focus, setFocus] = useState(false);
+  // iOS number pads have no return key: give every field a small bar with a done button
+  const accId = 'kbd-' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ios = Platform.OS === 'ios';
   return (
     <View style={{ marginBottom: 16 }}>
       <Text style={[font.label, { marginBottom: 7 }]}>{label}</Text>
-      <TextInput placeholderTextColor={C.faint} selectionColor={C.accent} {...p}
+      <TextInput placeholderTextColor={C.faint} selectionColor={C.accent} inputAccessoryViewID={ios ? accId : undefined} {...p}
         onFocus={e => { setFocus(true); p.onFocus?.(e); }} onBlur={e => { setFocus(false); p.onBlur?.(e); }}
         style={[s.input, focus && { borderColor: C.ink }, p.style]} />
       {hint ? <Text style={[font.sub, { marginTop: 5 }]}>{hint}</Text> : null}
+      {ios ? (
+        <InputAccessoryView nativeID={accId}>
+          <View style={s.kbdBar}>
+            <Pressable testID="kbd-done" accessibilityRole="button" accessibilityLabel="Done" hitSlop={10}
+              onPress={() => Keyboard.dismiss()} style={s.kbdDone}>
+              <Icon name="check" size={18} color="#fff" />
+            </Pressable>
+          </View>
+        </InputAccessoryView>
+      ) : null}
     </View>
   );
 };
@@ -53,7 +66,7 @@ export const Row = ({ children, style }: { children: React.ReactNode; style?: Vi
 );
 
 export const Screen = ({ children, title, right, eyebrow }: { children: React.ReactNode; title?: string; right?: React.ReactNode; eyebrow?: string }) => (
-  <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">
+  <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
     {eyebrow ? <Text style={[font.sub, { marginBottom: 2 }]}>{eyebrow}</Text> : null}
     {title ? <Row style={{ justifyContent: 'space-between', marginBottom: 22 }}><Text style={font.h1}>{title}</Text>{right}</Row> : null}
     {children}
@@ -78,6 +91,8 @@ export const Done = ({ size = 22 }: { size?: number }) => (
 );
 
 const s = StyleSheet.create({
+  kbdBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.sunk, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.lineStrong },
+  kbdDone: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
   screen: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 120, width: '100%', maxWidth: 640, alignSelf: 'center' },
   card: { backgroundColor: C.card, borderRadius: R.lg, padding: 18, marginBottom: 12, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: C.line },
   btn: { flexDirection: 'row', gap: 8, borderRadius: 999, borderWidth: 1, paddingVertical: 15, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },

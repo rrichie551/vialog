@@ -41,14 +41,16 @@ name: Vialog core flow (es)
       visible: "Empezar prueba gratis"
     commands:
       - waitForAnimationToEnd
-      - tapOn: "Ahora no"
+      - tapOn:
+          text: "Ahora no"
+          optional: true
 # first medication
 - tapOn: ".*Agregar medicamento"
 - tapOn: "Semaglutida"
 - tapOn:
     id: "med-dose"
 - inputText: "0.5"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - takeScreenshot: es-03-medication-form
 - scrollUntilVisible:
     element: "Guardar"
@@ -79,11 +81,11 @@ name: Vialog core flow (es)
 - tapOn:
     id: "med-name"
 - inputText: "Test B"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - tapOn:
     id: "med-dose"
 - inputText: "2"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - scrollUntilVisible:
     element: "Cada N días"
 - tapOn: "Cada N días"
@@ -98,7 +100,7 @@ name: Vialog core flow (es)
 - tapOn:
     id: "vial-total"
 - inputText: "10"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - scrollUntilVisible:
     element: "Guardar"
 - tapOn: "Guardar"
@@ -125,7 +127,7 @@ name: Vialog core flow (es)
 - tapOn:
     id: "weight-input"
 - inputText: "80"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - tapOn:
     id: "weight-add"
 - takeScreenshot: es-07-progress

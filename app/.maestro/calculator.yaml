@@ -15,15 +15,15 @@ name: Calculator math
 - tapOn:
     id: "calc-vial"
 - inputText: "5"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - tapOn:
     id: "calc-water"
 - inputText: "2"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - tapOn:
     id: "calc-dose"
 - inputText: "0.25"
-- hideKeyboard
+- runFlow: hide-kbd.yaml
 - scrollUntilVisible:
     element:
       id: "calc-units"

@@ -17,7 +17,7 @@ export default function Sheet({ title, onClose, closeLabel, children, footer }: 
         <Text style={[font.h1, { fontSize: 28, lineHeight: 32, flexShrink: 1 }]} numberOfLines={2}>{title}</Text>
         <Pressable onPress={onClose} hitSlop={16} accessibilityRole="button" style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line }}><Text style={{ color: C.sub, fontSize: 15 }}>{closeLabel}</Text></Pressable>
       </Row>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">{children}</ScrollView>
       {footer ? <View style={{ padding: 20, paddingBottom: bottom, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: C.line, backgroundColor: C.bg }}>{footer}</View> : null}
     </KeyboardAvoidingView>
   );

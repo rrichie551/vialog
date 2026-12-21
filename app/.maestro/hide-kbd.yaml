@@ -1,0 +1,14 @@
+# Close the keyboard: Android has a system action; iOS number pads need the app's done button
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "kbd-done"
