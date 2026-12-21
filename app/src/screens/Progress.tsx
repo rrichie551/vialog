@@ -45,7 +45,7 @@ export default function Progress() {
         <Row style={{ justifyContent: 'space-between', marginBottom: 10 }}>
           <Text style={font.h3}>{t.weight}</Text>
           {first && last && (
-            <Text style={{ fontWeight: '800', color: last.value <= first.value ? C.good : C.accent, fontSize: 15 }}>
+            <Text style={{ fontWeight: '600', color: last.value <= first.value ? C.good : C.sub, fontSize: 15 }}>
               {last.value - first.value > 0 ? '+' : ''}{fmt(last.value - first.value, 1)} {u}
             </Text>
           )}
@@ -62,7 +62,7 @@ export default function Progress() {
         ) : <Text style={[font.sub, { marginBottom: 8 }]}>{t.noData}</Text>}
         <Row style={{ gap: 10, alignItems: 'flex-end', marginTop: 10 }}>
           <View style={{ flex: 1 }}><Field testID="weight-input" label={`${t.addWeight} (${u})`} value={val} onChangeText={setVal} keyboardType="decimal-pad" /></View>
-          <Button testID="weight-add" small title="+" onPress={save} style={{ marginBottom: 14, width: 52 }} />
+          <Button testID="weight-add" small title={t.add} onPress={save} style={{ marginBottom: 16 }} />
         </Row>
       </Card>
 
@@ -76,8 +76,8 @@ export default function Progress() {
         {effectList.length === 0 ? <Text style={font.sub}>{t.noData}</Text> : effectList.map(([e, n]) => (
           <View key={e} style={{ marginBottom: 10 }}>
             <Row style={{ justifyContent: 'space-between' }}><Text style={font.body}>{t.effects[e]}</Text><Text style={font.sub}>{n}×</Text></Row>
-            <View style={{ height: 8, backgroundColor: C.bg, borderRadius: 4, marginTop: 4 }}>
-              <View style={{ width: `${(n / maxE) * 100}%`, height: 8, borderRadius: 4, backgroundColor: C.accent }} />
+            <View style={{ height: 4, backgroundColor: C.sunk, borderRadius: 2, marginTop: 6 }}>
+              <View style={{ width: `${(n / maxE) * 100}%`, height: 4, borderRadius: 2, backgroundColor: C.ink }} />
             </View>
           </View>
         ))}
@@ -85,12 +85,12 @@ export default function Progress() {
 
       <Card>
         <Label>{t.hungerTrend} (1–5)</Label>
-        {hungerPts.length >= 2 ? <Locked><LineChart width={cw} height={130} data={hungerPts} color={C.blue} /></Locked> : <Text style={font.sub}>{t.noData}</Text>}
+        {hungerPts.length >= 2 ? <Locked><LineChart width={cw} height={130} data={hungerPts} color={C.sub} /></Locked> : <Text style={font.sub}>{t.noData}</Text>}
       </Card>
     </Screen>
   );
 }
 
 const Mini = ({ label, value }: { label: string; value: string }) => (
-  <View><Text style={font.label}>{label}</Text><Text style={[font.h3, { marginTop: 2 }]}>{value}</Text></View>
+  <View><Text style={font.label}>{label}</Text><Text style={[font.num, { fontSize: 24, lineHeight: 28, marginTop: 2 }]}>{value}</Text></View>
 );

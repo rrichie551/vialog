@@ -48,26 +48,26 @@ export default function LogDose({ protocolId }: { protocolId: string }) {
 
   return (
     <Sheet title={`${t.logDoseFor} · ${p.name}`} onClose={nav.close} closeLabel={t.cancel}
-      footer={<>{err ? <Text style={{ color: '#C92A2A', marginBottom: 8 }}>{err}</Text> : null}<Button title={t.save} onPress={save} /></>}>
+      footer={<>{err ? <Text style={{ color: C.danger, marginBottom: 8 }}>{err}</Text> : null}<Button title={t.save} onPress={save} /></>}>
       <Row style={{ gap: 12, flexDirection: narrow ? 'column' : 'row', alignItems: narrow ? 'stretch' : 'center' }}>
         <View style={{ flex: narrow ? undefined : 1 }}><Field label={`${t.doseAmount} · ${unit}`} value={dose} onChangeText={setDose} keyboardType="decimal-pad" /></View>
         <View style={{ flex: narrow ? undefined : 1.3 }}><Field label={t.when} value={when} onChangeText={setWhen} /></View>
       </Row>
 
-      <Card>
+      <Card style={{ marginBottom: 22 }}>
         <Label>{t.injectionSite}</Label>
         <BodyMap doses={doses} selected={site} onSelect={s => setSite(site === s ? undefined : s)} t={t} suggest={suggestion} height={280} />
       </Card>
 
       <Label>{t.sideEffects}</Label>
-      <Chips>{EFFECTS.map(e => <Chip key={e} label={t.effects[e]} active={effects.includes(e)} onPress={() => toggle(e)} color={e === 'none' ? C.good : C.accent} />)}</Chips>
+      <Chips>{EFFECTS.map(e => <Chip key={e} label={t.effects[e]} active={effects.includes(e)} onPress={() => toggle(e)} color={e === 'none' ? C.good : C.ink} />)}</Chips>
 
       <Label>{t.hunger}</Label>
       <Row style={{ gap: 8, marginBottom: 6 }}>
         {[1, 2, 3, 4, 5].map(n => (
           <Pressable key={n} onPress={() => setHunger(hunger === n ? undefined : n)}
-            style={{ flex: 1, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: hunger === n ? C.ink : '#fff', borderWidth: 1.5, borderColor: hunger === n ? C.ink : C.line }}>
-            <Text style={{ fontWeight: '800', fontSize: 16, color: hunger === n ? '#fff' : C.ink }}>{n}</Text>
+            style={{ flex: 1, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: hunger === n ? C.ink : C.card, borderWidth: 1, borderColor: hunger === n ? C.ink : C.lineStrong }}>
+            <Text style={{ fontFamily: font.num.fontFamily, fontSize: 22, color: hunger === n ? '#fff' : C.ink }}>{n}</Text>
           </Pressable>
         ))}
       </Row>

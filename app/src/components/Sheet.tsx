@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { C, font } from '../theme';
 import { Row } from './ui';
 
@@ -8,12 +8,12 @@ export default function Sheet({ title, onClose, closeLabel, children, footer }: 
 }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Row style={{ justifyContent: 'space-between', padding: 20, paddingTop: 22, paddingBottom: 8 }}>
-        <Text style={font.h2}>{title}</Text>
-        <Pressable onPress={onClose} hitSlop={16}><Text style={{ color: C.sub, fontSize: 16 }}>{closeLabel}</Text></Pressable>
+      <Row style={{ justifyContent: 'space-between', gap: 12, padding: 20, paddingTop: 22, paddingBottom: 10 }}>
+        <Text style={[font.h1, { fontSize: 28, lineHeight: 32, flexShrink: 1 }]} numberOfLines={2}>{title}</Text>
+        <Pressable onPress={onClose} hitSlop={16} accessibilityRole="button" style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.line }}><Text style={{ color: C.sub, fontSize: 15 }}>{closeLabel}</Text></Pressable>
       </Row>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-      {footer ? <View style={{ padding: 20, paddingBottom: 34, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: '#fff' }}>{footer}</View> : null}
+      {footer ? <View style={{ padding: 20, paddingBottom: 34, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: C.line, backgroundColor: C.bg }}>{footer}</View> : null}
     </KeyboardAvoidingView>
   );
 }

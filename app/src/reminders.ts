@@ -27,7 +27,10 @@ export async function requestPermission(): Promise<boolean> {
 /** Cancels everything and schedules the next 14 days of reminders (re-run on every app open / change). */
 export async function rescheduleAll(protocols: Protocol[], t: T, enabled: boolean) {
   const n = await lib(); if (!n) return;
-  await n.cancelAllScheduledNotificationsAsync();
+  // Keep the trial-ending reminder; replace every dose reminder.
+  for (const r of await n.getAllScheduledNotificationsAsync()) {
+    if ((r.content.data as any)?.kind !== 'trial') await n.cancelScheduledNotificationAsync(r.identifier);
+  }
   if (!enabled) return;
   const perm = await n.getPermissionsAsync();
   if (!perm.granted) return;
@@ -43,4 +46,15 @@ export async function rescheduleAll(protocols: Protocol[], t: T, enabled: boolea
       });
     }
   }
+}
+
+/** After a free trial starts: one honest reminder 2 days before the first charge. */
+export async function scheduleTrialReminder(t: T, trialDays = 7) {
+  const n = await lib(); if (!n) return;
+  if (!(await requestPermission())) return;
+  const date = addDays(new Date(), Math.max(1, trialDays - 2));
+  await n.scheduleNotificationAsync({
+    content: { title: t.trialEndTitle, body: t.trialEndBody, data: { kind: 'trial' } },
+    trigger: { type: n.SchedulableTriggerInputTypes.DATE, date },
+  });
 }

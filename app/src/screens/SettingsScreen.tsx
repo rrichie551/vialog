@@ -4,7 +4,8 @@ import Constants from 'expo-constants';
 import { useStore } from '../store';
 import { useNav } from '../nav';
 import { C, font } from '../theme';
-import { Button, Card, Chip, Chips, Dot, Field, Label, Row, Screen } from '../components/ui';
+import { Button, Card, Chip, Chips, Done, Dot, Field, Label, Row, Screen } from '../components/ui';
+import Icon from '../components/Icon';
 import { manageUrl } from '../purchases';
 import { fmt } from '../util';
 import { shareApp } from '../growth';
@@ -23,30 +24,31 @@ export default function SettingsScreen() {
 
   return (
     <Screen title={t.tabSettings}>
-      <Card style={{ backgroundColor: nav.pro ? C.goodSoft : C.ink }}>
+      <Card style={{ padding: 20 }}>
         {nav.pro ? (
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={[font.h3, { color: C.good }]}>{t.youArePro}</Text>
-            {Platform.OS !== 'web' && <Text onPress={() => Linking.openURL(manageUrl)} style={{ color: C.good, textDecorationLine: 'underline' }}>{t.manageSub}</Text>}
+          <Row style={{ justifyContent: 'space-between', gap: 12 }}>
+            <Row style={{ gap: 10, flexShrink: 1 }}><Done /><Text style={[font.h3, { flexShrink: 1 }]}>{t.youArePro}</Text></Row>
+            {Platform.OS !== 'web' && <Text onPress={() => Linking.openURL(manageUrl)} style={{ color: C.sub, fontSize: 14 }}>{t.manageSub}</Text>}
           </Row>
         ) : (
           <>
-            <Text style={[font.h2, { color: '#fff' }]}>{t.proTitle}</Text>
-            <Text style={{ color: '#B9C1D4', marginVertical: 8 }}>{t.proF1} · {t.proF2} · {t.proF5}</Text>
-            <Button title={t.startTrial} onPress={() => nav.open({ type: 'paywall' })} />
+            <Text style={font.label}>{t.proTitle}</Text>
+            <Text style={[font.h1, { fontSize: 26, lineHeight: 30, marginTop: 4 }]}>{t.proHead}</Text>
+            <Text style={[font.sub, { marginTop: 8, marginBottom: 16 }]}>{t.proSettingsBody}</Text>
+            <Button small kind="primary" title={t.seePlans} onPress={() => nav.open({ type: 'paywall' })} style={{ alignSelf: 'flex-start' }} />
           </>
         )}
       </Card>
 
       <Label>{t.medications}</Label>
-      <Card style={{ paddingVertical: 6 }}>
+      <Card style={{ paddingVertical: 4, marginBottom: 22 }}>
         {protocols.length === 0 && <Text style={[font.sub, { paddingVertical: 12 }]}>{t.noProtocols}</Text>}
         {protocols.map((p, i) => (
-          <Pressable key={p.id} onPress={() => nav.open({ type: 'protocol', protocol: p })} style={{ paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+          <Pressable key={p.id} onPress={() => nav.open({ type: 'protocol', protocol: p })} style={({ pressed }) => [{ paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }, pressed && { opacity: 0.6 }]}>
             <Row style={{ gap: 10 }}>
               <Dot color={p.color} />
               <Text style={[font.body, { flex: 1 }]}>{p.name} · {fmt(p.dose)} {p.unit}{p.active ? '' : ` (${t.paused})`}</Text>
-              <Text style={{ color: C.faint }}>›</Text>
+              <Icon name="chevron" size={16} color={C.faint} />
             </Row>
           </Pressable>
         ))}
@@ -65,20 +67,21 @@ export default function SettingsScreen() {
       <Field label={`${t.goalWeight} (${settings.weightUnit})`} value={goal} keyboardType="decimal-pad"
         onChangeText={s => { setGoal(s); const v = parseFloat(s.replace(',', '.')); setSettings({ goalWeight: v > 0 ? v : undefined }); }} />
 
-      <Card>
-        <Text style={[font.sub, { lineHeight: 19 }]}>🔒 {t.aboutData}</Text>
+      <Card style={{ marginTop: 6 }}>
+        <Row style={{ gap: 12, alignItems: 'flex-start' }}>
+          <Icon name="lock" size={18} color={C.sub} />
+          <Text style={[font.sub, { flex: 1, lineHeight: 19 }]}>{t.aboutData}</Text>
+        </Row>
       </Card>
-      <Card>
-        <Text style={[font.sub, { lineHeight: 19 }]}>{t.disclaimerBody}</Text>
-      </Card>
+      <Text style={[font.sub, { lineHeight: 19, color: C.faint, marginBottom: 22, marginTop: 4, paddingHorizontal: 4 }]}>{t.disclaimerBody}</Text>
 
       <View style={{ gap: 10 }}>
-        <Button kind="dark" title={t.shareApp} onPress={() => shareApp(t)} />
-        <Button kind="secondary" title={t.contact} onPress={() => Linking.openURL(SUPPORT)} />
+        <Button kind="secondary" icon="share" title={t.shareApp} onPress={() => shareApp(t)} />
+        <Button kind="secondary" icon="mail" title={t.contact} onPress={() => Linking.openURL(SUPPORT)} />
         <Button kind="ghost" title={t.loadDemo} onPress={() => ask(t.resetConfirm, loadDemo)} />
         <Button kind="danger" title={t.resetAll} onPress={() => ask(t.resetConfirm, resetAll)} />
       </View>
-      <Text style={[font.sub, { textAlign: 'center', marginTop: 18 }]}>{t.version} {Constants.expoConfig?.version ?? '1.0.0'}</Text>
+      <Text style={[font.sub, { textAlign: 'center', marginTop: 18, color: C.faint }]}>{t.version} {Constants.expoConfig?.version ?? '1.0.0'}</Text>
     </Screen>
   );
 }

@@ -8,4 +8,6 @@ import { Platform } from 'react-native';
  * The free web calculator on the landing page is unaffected.
  */
 const flag = process.env.EXPO_PUBLIC_CALCULATOR;
-export const SHOW_CALCULATOR = flag === '1' ? true : flag === '0' ? false : Platform.OS !== 'ios';
+// Web previews only: ?ios=1 renders the iOS variant (used for App Store screenshots).
+const webIos = Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ios') === '1';
+export const SHOW_CALCULATOR = flag === '1' ? true : flag === '0' ? false : Platform.OS !== 'ios' && !webIos;

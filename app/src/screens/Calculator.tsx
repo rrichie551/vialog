@@ -20,7 +20,7 @@ function Syringe({ units, capUnits, width }: { units: number; capUnits: number; 
     <Svg width={width} height={h + 24}>
       <Rect x={barrelX - 18} y={h / 2 - 3} width={18} height={6} fill={C.faint} />
       <Rect x={barrelX} y={12} width={barrelW} height={h - 24} rx={6} fill="#fff" stroke={C.ink} strokeWidth={2} />
-      <Rect x={barrelX + 1} y={13} width={Math.max(0, fill - 1)} height={h - 26} rx={5} fill={C.accent} opacity={0.85} />
+      <Rect x={barrelX + 1} y={13} width={Math.max(0, fill - 1)} height={h - 26} rx={5} fill={C.accent} opacity={0.75} />
       {ticks.map(u => {
         const x = barrelX + (u / capUnits) * barrelW;
         const isMajor = u % major === 0;
@@ -75,34 +75,34 @@ export default function Calculator() {
         <Chips>{[0.3, 0.5, 1].map(s => <Chip key={s} label={`${s} mL · ${s * 100}u`} active={syr === s} onPress={() => setSyr(s)} color={C.ink} />)}</Chips>
       </Card>
 
-      <Card style={{ backgroundColor: C.ink }}>
+      <Card style={{ padding: 20 }}>
         {r ? (
           <>
-            <Text style={[font.label, { color: '#B9C1D4' }]}>{t.drawTo}</Text>
+            <Text style={font.label}>{t.drawTo}</Text>
             <Row style={{ alignItems: 'flex-end', gap: 8 }}>
-              <Text testID="calc-units" style={{ color: '#fff', fontSize: 56, fontWeight: '800', letterSpacing: -1 }}>{fmt(r.units, 1)}</Text>
-              <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 12 }}>{t.unitsLbl}</Text>
+              <Text testID="calc-units" style={[font.display, { fontSize: 64, lineHeight: 70 }]}>{fmt(r.units, 1)}</Text>
+              <Text style={[font.h2, { marginBottom: 12, color: C.sub }]}>{t.unitsLbl}</Text>
             </Row>
-            <View style={{ backgroundColor: '#fff', borderRadius: 14, padding: 8, marginVertical: 10, alignItems: 'center' }}>
+            <View style={{ backgroundColor: C.bg, borderRadius: 14, padding: 8, marginVertical: 12, alignItems: 'center' }}>
               <Syringe units={r.units} capUnits={syr * 100} width={w} />
             </View>
-            {r.fillsSyringe && <Text style={{ color: C.warn, fontWeight: '700', marginBottom: 8 }}>{t.overSyringe}</Text>}
+            {r.fillsSyringe && <Text style={{ color: C.warn, fontWeight: '600', marginBottom: 8 }}>{t.overSyringe}</Text>}
             <Row style={{ justifyContent: 'space-between', marginTop: 4 }}>
               <Stat label={t.concentration} value={`${fmt(r.concentrationMgPerMl, 3)} mg/mL`} />
               <Stat label={t.volume} value={`${fmt(r.volumeMl, 3)} mL`} />
               <Stat label={t.perVial} value={fmt(r.dosesPerVial, 1)} />
             </Row>
           </>
-        ) : <Text style={{ color: '#B9C1D4' }}>{t.calcEmpty}</Text>}
+        ) : <Text style={font.sub}>{t.calcEmpty}</Text>}
       </Card>
-      <Text style={[font.sub, { textAlign: 'center', fontSize: 12 }]}>{t.disclaimerShort}</Text>
+      <Text style={[font.sub, { textAlign: 'center', fontSize: 12, color: C.faint, marginTop: 8 }]}>{t.disclaimerShort}</Text>
     </Screen>
   );
 }
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
   <View>
-    <Text style={{ color: '#8C96AD', fontSize: 11, fontWeight: '700', textTransform: 'uppercase' }}>{label}</Text>
-    <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700', marginTop: 2 }}>{value}</Text>
+    <Text style={[font.sub, { fontSize: 12 }]}>{label}</Text>
+    <Text style={[font.h3, { fontSize: 15, marginTop: 2 }]}>{value}</Text>
   </View>
 );

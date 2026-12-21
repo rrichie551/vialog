@@ -50,7 +50,7 @@ export default function BodyMap({ doses, selected, onSelect, t, suggest, height 
         <Chip label={t.back} active={side === 'back'} onPress={() => setSide('back')} color={C.ink} />
       </Chips>
       <Svg width={height * 0.66} height={height} viewBox="0 0 200 310">
-        <G fill="#EDE8DE">
+        <G fill={C.sunk}>
           <Circle cx={100} cy={30} r={20} />
           <Rect x={62} y={56} width={76} height={128} rx={26} />
           <Rect x={34} y={62} width={22} height={112} rx={11} />
@@ -64,20 +64,20 @@ export default function BodyMap({ doses, selected, onSelect, t, suggest, height 
           const isSug = suggest === id && !selected;
           return (
             <G key={id} onPress={onSelect ? () => onSelect(id) : undefined}>
-              {isSug && <Circle cx={x} cy={y} r={17} fill="none" stroke={C.good} strokeWidth={2.5} strokeDasharray="4 3" />}
+              {isSug && <Circle cx={x} cy={y} r={17} fill="none" stroke={C.good} strokeWidth={1.75} strokeDasharray="3 3" />}
               <Circle cx={x} cy={y} r={isSel ? 14 : 11}
-                fill={isSel ? C.accent : c ? `rgba(255,90,54,${0.18 + 0.6 * (c / max)})` : '#fff'}
-                stroke={isSel ? C.ink : C.accent} strokeWidth={isSel ? 3 : 1.5} />
-              {c > 0 && !isSel && <SvgText fontFamily="Helvetica, Arial, sans-serif" x={x} y={y + 4} fontSize={11} fontWeight="700" fill={C.ink} textAnchor="middle">{c}</SvgText>}
+                fill={isSel ? C.accent : c ? `rgba(61,122,92,${0.1 + 0.3 * (c / max)})` : "#fff"}
+                stroke={isSel ? C.accent : C.lineStrong} strokeWidth={isSel ? 0 : 1.25} />
+              {c > 0 && !isSel && <SvgText fontFamily="Helvetica, Arial, sans-serif" x={x} y={y + 4} fontSize={10.5} fontWeight="600" fill={C.ink} textAnchor="middle">{c}</SvgText>}
             </G>
           );
         })}
       </Svg>
       {suggest && onSelect && !selected ? (
         <Pressable onPress={() => onSelect(suggest)}>
-          <Text style={{ color: C.good, fontWeight: '700', marginTop: 6 }}>◌ {t.leastRecent}: {t.sites[suggest]}</Text>
+          <Text style={{ color: C.good, fontWeight: '600', marginTop: 8 }}>{t.leastRecent}: {t.sites[suggest]}</Text>
         </Pressable>
-      ) : selected ? <Text style={{ color: C.ink, fontWeight: '700', marginTop: 6 }}>{t.sites[selected]}</Text> : null}
+      ) : selected ? <Text style={{ color: C.ink, fontWeight: '600', marginTop: 8 }}>{t.sites[selected]}</Text> : null}
     </View>
   );
 }

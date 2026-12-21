@@ -12,9 +12,9 @@ T={
  note='Free to start. Pro unlocks reminders, vial inventory, charts and doctor reports.',
  pills=['No account needed','Data stays on your phone','English & Español','mg → syringe units'],
  why='Built for people who actually inject',
- cards=[('🔒','Private by design','No sign-up, no email, no server. Your log lives on your device and only leaves when you export it.'),
-        ('🧪','Knows what is left','Each dose is subtracted from your vial or pen. See doses remaining and the date it runs out.'),
-        ('🌎','Bilingual from day one','Full English and Spanish, including the doctor report. Switch any time.')],
+ cards=[('lock','Private by design','No sign-up, no email, no server. Your log lives on your device and only leaves when you export it.'),
+        ('vial','Knows what is left','Each dose is subtracted from your vial or pen. See doses remaining and the date it runs out.'),
+        ('globe','Bilingual from day one','Full English and Spanish, including the doctor report. Switch any time.')],
  f1=('Rotate injection sites without guessing','Tap the body map to log where you injected. Vialog highlights the spot you used least recently and shows a 30‑day heat map, so rotation becomes automatic.'),
  f2=('Side effects and food noise, tracked with every dose','Nausea, fatigue, reflux, poor sleep and a simple 1‑5 hunger score. See patterns across weeks, not just how you feel today.'),
  f3=('Walk into your appointment with data','One tap creates a clean PDF of your medications, dose history, sites, side effects and weight trend for your prescriber. CSV export too.'),
@@ -39,9 +39,9 @@ T={
  note='Gratis para empezar. Pro desbloquea recordatorios, inventario, gráficas y reportes.',
  pills=['Sin cuenta','Tus datos en tu teléfono','Español e inglés','mg → unidades de jeringa'],
  why='Hecha para quien sí se inyecta',
- cards=[('🔒','Privada por diseño','Sin registro, sin correo, sin servidor. Tu registro vive en tu teléfono y solo sale cuando tú lo exportas.'),
-        ('🧪','Sabe cuánto queda','Cada dosis se resta de tu vial o pluma. Mira cuántas dosis quedan y la fecha en que se acaba.'),
-        ('🌎','En español de verdad','Toda la app en español e inglés, incluido el reporte para tu médico.')],
+ cards=[('lock','Privada por diseño','Sin registro, sin correo, sin servidor. Tu registro vive en tu teléfono y solo sale cuando tú lo exportas.'),
+        ('vial','Sabe cuánto queda','Cada dosis se resta de tu vial o pluma. Mira cuántas dosis quedan y la fecha en que se acaba.'),
+        ('globe','En español de verdad','Toda la app en español e inglés, incluido el reporte para tu médico.')],
  f1=('Rota tus zonas de inyección sin adivinar','Toca el mapa del cuerpo para registrar dónde te inyectaste. Vialog resalta la zona que usaste hace más tiempo y muestra un mapa de los últimos 30 días.'),
  f2=('Efectos secundarios y hambre, con cada dosis','Náusea, cansancio, reflujo, mal sueño y una escala simple de hambre del 1 al 5. Mira patrones de semanas, no solo de hoy.'),
  f3=('Llega a tu cita con datos','Con un toque creas un PDF claro con tus medicamentos, historial de dosis, zonas, efectos y tendencia de peso. También CSV.'),
@@ -57,6 +57,12 @@ T={
  disc='Vialog es una bitácora, no un dispositivo médico, y no ofrece consejos médicos, diagnósticos ni recomendaciones de dosis. Sigue siempre a tu médico y farmacéutico. En una emergencia llama al número de emergencias local.',
  privacy='Privacidad',terms='Términos',contact='Contacto',calcpage='/es/calculadora.html'),
 }
+ICONS={
+ 'lock':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>',
+ 'vial':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4"/></svg>',
+ 'globe':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+}
+
 def calc_html(t):
   c=t['cl']
   return f'''<div id="calc"><div>
@@ -64,7 +70,7 @@ def calc_html(t):
   <label>{c['water']}</label><div class="row"><input id="c-water" inputmode="decimal" placeholder="2"></div>
   <label>{c['dose']}</label><div class="row"><input id="c-dose" inputmode="decimal" placeholder="0"><select id="c-du"><option>mg</option><option>mcg</option></select></div>
   <label>{c['syr']}</label><div class="row"><select id="c-syr"><option value="0.3">0.3 mL · 30 u</option><option value="0.5" selected>0.5 mL · 50 u</option><option value="1">1 mL · 100 u</option></select></div>
-  </div><div class="out empty" id="c-out"><div class="small" style="color:#B9C1D4;font-weight:800;letter-spacing:.6px;text-transform:uppercase">{c['draw']}</div>
+  </div><div class="out empty" id="c-out"><div class="small">{c['draw']}</div>
   <div class="res"><div class="big"><span id="c-units">0</span> <small>{c['units']}</small></div>
   <div class="syr"><i id="c-fill" style="width:0"></i></div><div class="small" style="color:#8C96AD;display:flex;justify-content:space-between"><span>0</span><span id="c-cap">50</span></div>
   <div class="stats"><div><span>{c['conc']}</span><b id="c-conc">-</b></div><div><span>{c['vol']}</span><b id="c-vol">-</b></div><div><span>{c['per']}</span><b id="c-per">-</b></div></div>
@@ -95,7 +101,7 @@ for L,t in T.items():
 <p class="small">{t['note']}</p><div class="pills">{''.join(f'<span class="pill">{p}</span>' for p in t['pills'])}</div>
 <p style="margin-top:22px"><a href="#calculator" style="color:var(--acc);font-weight:700">{t['trycalc']} →</a></p></div>
 <div class="phone"><img src="/img/{L}-today.jpg" alt="Vialog"></div></div></div>
-<section id="features"><div class="wrap"><h2>{t['why']}</h2><div class="grid3">{''.join(f'<div class="card"><div class="ico">{i}</div><h3>{h}</h3><p>{p}</p></div>' for i,h,p in t['cards'])}</div>
+<section id="features"><div class="wrap"><h2>{t['why']}</h2><div class="grid3">{''.join(f'<div class="card"><div class="ico">{ICONS[i]}</div><h3>{h}</h3><p>{p}</p></div>' for i,h,p in t['cards'])}</div>
 {feat(t['f1'],'dose',False)}{feat(t['f2'],'progress',True)}</div></section>
 <section id="calculator" class="dark"><div class="wrap"><h2>{t['calch']}</h2><p class="sub" style="max-width:640px">{t['calcsub']}</p>{calc_html(t)}
 <div class="feature" style="margin-top:70px"><div class="txt"><h2>{t['f3'][0]}</h2><p>{t['f3'][1]}</p><div class="cta"><a class="btn acc" href="{APPSTORE}">{t['ios']}</a></div></div><div class="phone" style="width:min(290px,75vw)"><img loading="lazy" src="/img/{L}-log.jpg" alt=""></div></div></div></section>

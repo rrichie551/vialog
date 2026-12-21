@@ -9,10 +9,10 @@ import { Button, Chip, Chips, Label } from '../components/ui';
 import Logo from '../components/Logo';
 
 function Art({ i }: { i: number }) {
-  const s = { stroke: C.ink, strokeWidth: 3, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const s = { stroke: C.ink, strokeWidth: 2.25, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={220} height={170} viewBox="0 0 220 170">
-      <Circle cx={110} cy={85} r={80} fill={C.accentSoft} />
+      <Circle cx={110} cy={85} r={80} fill={C.sunk} />
       {i === 0 && <>
         <Rect x={62} y={40} width={96} height={96} rx={18} {...s} fill="#fff" />
         <Path d="M80 70h40M80 88h56M80 106h30" {...s} />
@@ -46,10 +46,10 @@ export default function Onboarding() {
       <View style={{ flex: 1, padding: 24, justifyContent: 'space-between', maxWidth: 520, width: '100%', alignSelf: 'center' }}>
         {step === 0 && (
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <View style={{ alignItems: 'center', marginBottom: 28 }}>
-              <Logo size={88} />
-              <Text style={[font.h1, { marginTop: 16 }]}>{t.appName}</Text>
-              <Text style={[font.sub, { fontSize: 16, marginTop: 4 }]}>{t.tagline}</Text>
+            <View style={{ marginBottom: 40 }}>
+              <Logo size={56} />
+              <Text style={[font.display, { fontSize: 52, lineHeight: 56, marginTop: 28 }]}>{t.appName}</Text>
+              <Text style={[font.body, { fontSize: 18, lineHeight: 25, color: C.sub, marginTop: 6 }]}>{t.tagline}</Text>
             </View>
             <Label>{t.obLangQ}</Label>
             <Chips>
@@ -66,14 +66,14 @@ export default function Onboarding() {
         {step >= 1 && step <= 3 && (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             <Art i={step - 1} />
-            <Text style={[font.h1, { textAlign: 'center', marginTop: 28 }]}>{slides[step - 1][0]}</Text>
-            <Text style={[font.body, { textAlign: 'center', color: C.sub, marginTop: 12, fontSize: 17, lineHeight: 25 }]}>{slides[step - 1][1]}</Text>
+            <Text style={[font.display, { textAlign: 'center', marginTop: 32 }]}>{slides[step - 1][0]}</Text>
+            <Text style={[font.body, { textAlign: 'center', color: C.sub, marginTop: 14, fontSize: 17, lineHeight: 25, maxWidth: 380 }]}>{slides[step - 1][1]}</Text>
           </View>
         )}
         {step === 4 && (
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Text style={[font.h1, { marginBottom: 14 }]}>{t.disclaimerTitle}</Text>
-            <Text style={[font.body, { lineHeight: 24, color: C.sub, fontSize: 16 }]}>{t.disclaimerBody}</Text>
+            <Text style={[font.display, { marginBottom: 16 }]}>{t.disclaimerTitle}</Text>
+            <Text style={[font.body, { lineHeight: 25, color: C.sub, fontSize: 16 }]}>{t.disclaimerBody}</Text>
           </View>
         )}
         <View>
@@ -95,6 +95,6 @@ export default function Onboarding() {
 
 const st = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 18 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.line },
-  dotOn: { width: 22, backgroundColor: C.accent },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.lineStrong },
+  dotOn: { width: 18, backgroundColor: C.ink },
 });

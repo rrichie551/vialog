@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 import { C } from '../theme';
 
-export default function LineChart({ data, width, height = 170, goal, color = C.accent, yDecimals = 0 }: {
+export default function LineChart({ data, width, height = 170, goal, color = C.ink, yDecimals = 0 }: {
   data: { x: number; y: number }[]; width: number; height?: number; goal?: number; color?: string; yDecimals?: number;
 }) {
   if (data.length < 2) return <View style={{ height }} />;
@@ -22,7 +22,7 @@ export default function LineChart({ data, width, height = 170, goal, color = C.a
     <Svg width={width} height={height}>
       <Defs>
         <LinearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={color} stopOpacity={0.28} />
+          <Stop offset="0" stopColor={color} stopOpacity={0.08} />
           <Stop offset="1" stopColor={color} stopOpacity={0} />
         </LinearGradient>
       </Defs>
@@ -32,10 +32,10 @@ export default function LineChart({ data, width, height = 170, goal, color = C.a
           <SvgText fontFamily="Helvetica, Arial, sans-serif" x={pad.l - 6} y={Y(t) + 4} fontSize={10} fill={C.faint} textAnchor="end">{t.toFixed(yDecimals)}</SvgText>
         </React.Fragment>
       ))}
-      {goal != null && <Line x1={pad.l} x2={width - pad.r} y1={Y(goal)} y2={Y(goal)} stroke={C.good} strokeWidth={1.5} strokeDasharray="5 4" />}
+      {goal != null && <Line x1={pad.l} x2={width - pad.r} y1={Y(goal)} y2={Y(goal)} stroke={C.good} strokeWidth={1.25} strokeDasharray="3 4" />}
       <Path d={area} fill="url(#g)" />
-      <Path d={path} stroke={color} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-      <Circle cx={X(last.x)} cy={Y(last.y)} r={5} fill="#fff" stroke={color} strokeWidth={3} />
+      <Path d={path} stroke={color} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <Circle cx={X(last.x)} cy={Y(last.y)} r={4.5} fill={C.accent} stroke="#fff" strokeWidth={2} />
     </Svg>
   );
 }

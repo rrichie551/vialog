@@ -28,9 +28,9 @@ export default function History() {
 
   return (
     <Screen title={t.history}>
-      <Row style={{ gap: 10, marginBottom: 16 }}>
-        <Button small kind="dark" style={{ flex: 1.4 }} title={`${t.exportPdf}${nav.pro ? '' : ' 🔒'}`} onPress={() => nav.requirePro(() => sharePdf(store, t))} />
-        <Button small kind="secondary" style={{ flex: 1 }} title={`${t.exportCsv}${nav.pro ? '' : ' 🔒'}`} onPress={() => nav.requirePro(() => shareCsv(store, t))} />
+      <Row style={{ gap: 10, marginBottom: 20 }}>
+        <Button small kind="secondary" icon={nav.pro ? undefined : 'lock'} style={{ flex: 1.4 }} title={t.exportPdf} onPress={() => nav.requirePro(() => sharePdf(store, t), t.proF5)} />
+        <Button small kind="secondary" icon={nav.pro ? undefined : 'lock'} style={{ flex: 1 }} title={t.exportCsv} onPress={() => nav.requirePro(() => shareCsv(store, t), t.proF5)} />
       </Row>
       {doses.length === 0 && <Text style={[font.body, { color: C.sub }]}>{t.noDoses}</Text>}
       {groups.map(g => (
@@ -38,12 +38,12 @@ export default function History() {
           <Text style={[font.label, { marginTop: 8, marginBottom: 8 }]}>
             {new Date(g.day + 'T12:00').toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })}
           </Text>
-          <Card style={{ paddingVertical: 6 }}>
+          <Card style={{ paddingVertical: 4 }}>
             {g.items.map((d, i) => (
               <Pressable key={d.id} onLongPress={() => del(d.id)} delayLongPress={400}
-                style={{ paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+                style={({ pressed }) => [{ paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }, pressed && { opacity: 0.6 }]}>
                 <Row style={{ gap: 12 }}>
-                  <Dot color={colorOf(d.protocolId)} size={10} />
+                  <Dot color={colorOf(d.protocolId)} />
                   <View style={{ flex: 1 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
                       <Text style={font.h3}>{d.name} · {fmt(d.dose)} {d.unit}</Text>

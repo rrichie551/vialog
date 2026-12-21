@@ -69,7 +69,7 @@ export default function ProtocolEditor({ protocol }: { protocol?: Protocol }) {
   return (
     <Sheet title={isNew ? t.newMedication : t.editMedication} onClose={nav.close} closeLabel={t.cancel}
       footer={<>
-        {err ? <Text style={{ color: '#C92A2A', marginBottom: 10 }}>{err}</Text> : null}
+        {err ? <Text style={{ color: C.danger, marginBottom: 10 }}>{err}</Text> : null}
         <Button title={t.save} onPress={save} />
       </>}>
       <Field testID="med-name" label={t.name} value={name} onChangeText={setName} placeholder={t.namePh} />
@@ -105,7 +105,7 @@ export default function ProtocolEditor({ protocol }: { protocol?: Protocol }) {
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <Row style={{ gap: 8 }}><Text style={font.h3}>{t.reminders}</Text>{!nav.pro && <ProBadge />}</Row>
-          <Switch value={reminders && nav.pro} trackColor={{ true: C.accent }} onValueChange={v => nav.requirePro(async () => {
+          <Switch value={reminders && nav.pro} trackColor={{ true: C.ink }} onValueChange={v => nav.requirePro(async () => {
             if (v) await requestPermission();
             setReminders(v);
           })} />
@@ -115,7 +115,7 @@ export default function ProtocolEditor({ protocol }: { protocol?: Protocol }) {
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <Row style={{ gap: 8, flex: 1 }}><Text style={[font.h3, { flexShrink: 1 }]}>{t.trackVial}</Text>{!nav.pro && <ProBadge />}</Row>
-          <Switch testID="vial-switch" value={trackVial} trackColor={{ true: C.accent }} onValueChange={v => (v ? nav.requirePro(() => setTrackVial(true)) : setTrackVial(false))} />
+          <Switch testID="vial-switch" value={trackVial} trackColor={{ true: C.ink }} onValueChange={v => (v ? nav.requirePro(() => setTrackVial(true), t.proF3) : setTrackVial(false))} />
         </Row>
         {trackVial && (
           <View style={{ marginTop: 14 }}>

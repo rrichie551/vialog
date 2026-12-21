@@ -21,11 +21,11 @@ const DEVICES = [
 const custom = { 'Galaxy Z Fold cover': { viewport: { width: 344, height: 882 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } };
 
 const L = {
-  en: { start: 'Get started', cont: 'Continue', accept: 'I understand', notNow: 'Not now', add: '+ Add medication', save: 'Save',
+  en: { start: 'Get started', cont: 'Continue', accept: 'I understand', notNow: 'Not now', add: 'Add medication', save: 'Save',
     log: 'Log dose', logged: /Logged at/, least: /Least recently used/, effect: 'Nausea', trial: 'Start free trial', tabLog: 'Log',
     tabCalc: 'Calculator', tabProg: 'Progress', tabSet: 'Settings', pro: 'Vialog Pro', everyN: 'Every N days', vial: 'Track vial / pen inventory',
     left: n => `${n} doses left`, hist: /Semaglutide · 0.5 mg/, preset: 'Semaglutide', youPro: /You're Pro/ },
-  es: { start: 'Empezar', cont: 'Continuar', accept: 'Entendido', notNow: 'Ahora no', add: '+ Agregar medicamento', save: 'Guardar',
+  es: { start: 'Empezar', cont: 'Continuar', accept: 'Entendido', notNow: 'Ahora no', add: 'Agregar medicamento', save: 'Guardar',
     log: 'Registrar dosis', logged: /Registrada a las/, least: /Menos usada recientemente/, effect: 'Náusea', trial: 'Empezar prueba gratis', tabLog: 'Registro',
     tabCalc: 'Calculadora', tabProg: 'Progreso', tabSet: 'Ajustes', pro: 'Vialog Pro', everyN: 'Cada N días', vial: 'Controlar inventario del vial / pluma',
     left: n => `${n} dosis restantes`, hist: /Semaglutida · 0.5 mg/, preset: 'Semaglutida', youPro: /Eres Pro/ },
@@ -163,7 +163,7 @@ for (const name of DEVICES) {
 
       // progress: add weight
       await tap(page.getByText(t.tabProg, { exact: true }), 'Progress tab'); await page.waitForTimeout(400);
-      await page.locator('input').first().fill('80'); await tap(page.getByText('+', { exact: true }), 'add weight');
+      await page.locator('input').first().fill('80'); await tap(page.getByTestId('weight-add'), 'add weight');
       await shot('progress');
 
       // settings: shows Pro

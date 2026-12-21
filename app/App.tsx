@@ -3,6 +3,8 @@ import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useFonts } from 'expo-font';
+import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif/400Regular';
 import { StoreProvider, useStore } from './src/store';
 import { ModalState, Nav } from './src/nav';
 import { C } from './src/theme';
@@ -25,7 +27,7 @@ type Tab = 'today' | 'log' | 'calc' | 'progress' | 'settings';
 const q = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
 
 function Icon({ name, color }: { name: Tab; color: string }) {
-  const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const p = { stroke: color, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={24} height={24} viewBox="0 0 24 24">
       {name === 'today' && <><Circle cx={12} cy={12} r={9} {...p} /><Path d="M12 7v5l3 2" {...p} /></>}
@@ -39,6 +41,8 @@ function Icon({ name, color }: { name: Tab; color: string }) {
 
 function Shell() {
   const store = useStore();
+  const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
+  const fontsReady = fontsLoaded || !!fontError;
   const { t, settings, ready } = store;
   const [tab, setTab] = useState<Tab>((q?.get('tab') as Tab) || 'today');
   const [modal, setModal] = useState<ModalState>(null);
@@ -72,7 +76,7 @@ function Shell() {
     open: setModal, close: () => setModal(null), requirePro,
   }), [pro, requirePro, store.setSettings]);
 
-  if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  if (!ready || !fontsReady) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
 
   if (!settings.onboarded) {
     return (
@@ -103,7 +107,7 @@ function Shell() {
             const active = tab === k;
             return (
               <Pressable key={k} style={st.tab} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: active }}>
-                <Icon name={k} color={active ? C.accent : C.faint} />
+                <Icon name={k} color={active ? C.ink : C.faint} />
                 <Text style={[st.tabText, { color: active ? C.ink : C.faint }]}>{label}</Text>
               </Pressable>
             );
@@ -113,7 +117,7 @@ function Shell() {
       <Modal visible={!!modal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setModal(null)}>
         {modal?.type === 'protocol' && <ProtocolEditor protocol={modal.protocol} />}
         {modal?.type === 'dose' && <LogDose protocolId={modal.protocolId} />}
-        {modal?.type === 'paywall' && <Paywall onDone={() => setModal(null)} />}
+        {modal?.type === 'paywall' && <Paywall reason={modal.reason} onDone={() => setModal(null)} />}
       </Modal>
     </Nav.Provider>
   );
@@ -131,7 +135,7 @@ export default function App() {
 }
 
 const st = StyleSheet.create({
-  tabbar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingTop: 8 },
+  tabbar: { flexDirection: 'row', backgroundColor: C.bg, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: C.line, paddingTop: 8 },
   tab: { flex: 1, alignItems: 'center', paddingBottom: 6, gap: 3 },
-  tabText: { fontSize: 11, fontWeight: '600' },
+  tabText: { fontSize: 11, fontWeight: '500', letterSpacing: 0.1 },
 });
