@@ -57,7 +57,7 @@ jobs:
             xcrun simctl install "$UDID" "$APP"
             OUT="$GITHUB_WORKSPACE/native-out/ios/${T// /_}"; mkdir -p "$OUT"
             for F in en es; do
-              (cd "$OUT" && maestro --device "$UDID" test -e APP_ID=app.vialog.ios "$GITHUB_WORKSPACE/app/.maestro/$F.yaml" --format junit --output "$OUT/$F-junit.xml") || { FAIL=1; echo "::group::$T $F failed: on-screen text"; maestro --device "$UDID" hierarchy 2>/dev/null | grep -oE '"(accessibilityText|text|resource-id)" *: *"[^"]+"' | head -80; echo "::endgroup::"; }
+              (cd "$OUT" && maestro --device "$UDID" test -e APP_ID=app.vialog.ios "$GITHUB_WORKSPACE/app/.maestro/$F.yaml" --format junit --output "$OUT/$F-junit.xml" --debug-output "$OUT/$F-debug") || { FAIL=1; echo "::group::$T $F failed: last steps"; python3 "$GITHUB_WORKSPACE/app/.maestro/steps.py" "$OUT/$F-debug" | tail -25; echo "::endgroup::"; echo "::group::$T $F failed: on-screen text"; maestro --device "$UDID" hierarchy 2>/dev/null | grep -oE '"(accessibilityText|text|resource-id)" *: *"[^"]+"' | head -80; echo "::endgroup::"; }
             done
             xcrun simctl shutdown "$UDID"
           done

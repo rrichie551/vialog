@@ -1,4 +1,5 @@
-# Close the keyboard: Android has a system action; iOS number pads need the app's done button
+# Close the keyboard: Android has a system action; on iOS tap the app's done button above the keypad
+# (absent when the simulator uses a hardware keyboard, so it is optional; the flows scroll to buttons anyway)
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -12,3 +13,4 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           id: "kbd-done"
+          optional: true
