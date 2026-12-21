@@ -108,7 +108,11 @@ jobs:
           npx expo prebuild --platform android --clean
           cd android
           # Plugin downloads occasionally fail on CI runners: retry once before giving up.
-          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q || { sleep 20; ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q; }
+          ok=0; for i in 1 2 3; do
+            if ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q --console=plain > gradle.log 2>&1; then ok=1; break; fi
+            echo "Gradle attempt $i failed"; grep -E "Could not|status code|What went wrong" -A2 gradle.log | head -12; sleep 60
+          done
+          [ "$ok" = 1 ] || { tail -60 gradle.log; exit 1; }
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/vialog.apk"
           ./gradlew clean --no-daemon -q || true
           rm -rf ~/.gradle/caches/transforms-* ~/.gradle/caches/build-cache-* ; df -h /

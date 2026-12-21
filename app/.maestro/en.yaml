@@ -74,6 +74,8 @@ name: Vialog core flow (en)
     id: "med-dose"
 - inputText: "2"
 - hideKeyboard
+- scrollUntilVisible:
+    element: "Every N days"
 - tapOn: "Every N days"
 - scrollUntilVisible:
     element:

@@ -53,7 +53,7 @@ export default function Paywall({ onDone, reason }: { onDone: () => void; reason
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: compact ? 14 : Platform.OS === 'web' ? 28 : 22, paddingBottom: 12, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: (compact ? 14 : Platform.OS === 'web' ? 28 : 22) + (Platform.OS === 'android' ? insets.top : 0), paddingBottom: 12, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Logo size={compact ? 34 : 40} />
           <Pressable onPress={onDone} hitSlop={20} accessibilityRole="button" style={st.close}>
