@@ -143,10 +143,22 @@ name: Vialog core flow (es)
 - waitForAnimationToEnd
 - tapOn:
     id: "vial-switch"
-- scrollUntilVisible:
-    element:
-      id: "vial-total"
-    centerElement: true
+# iOS: center the field so the tap is not under the Save footer. Android tablet: plain scroll (centering misplaces the tap there)
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "vial-total"
+          centerElement: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "vial-total"
 - waitForAnimationToEnd
 - tapOn:
     id: "vial-total"
