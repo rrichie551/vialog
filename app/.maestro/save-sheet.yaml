@@ -1,0 +1,20 @@
+# Save the open sheet. A tap can be lost on iOS while the keyboard or a scroll settles,
+# so tap Save again (up to 3 times) while the sheet's title is still on screen.
+# env: SAVE (button text), OPEN (regex of the sheet's title)
+appId: ${APP_ID}
+---
+- repeat:
+    times: 3
+    while:
+      visible: ${OPEN}
+    commands:
+      - scrollUntilVisible:
+          element: ${SAVE}
+          timeout: 5000
+          optional: true
+      - waitForAnimationToEnd
+      - tapOn:
+          text: ${SAVE}
+          optional: true
+      - waitForAnimationToEnd
+- assertNotVisible: ${OPEN}

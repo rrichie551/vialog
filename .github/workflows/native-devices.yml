@@ -60,12 +60,14 @@ jobs:
           FAIL=0
           IFS='|'; for T in $TYPES; do
             UDID=$(xcrun simctl create "test-$T" "$T" "$RUNTIME")
-            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b; sleep 15
             xcrun simctl install "$UDID" "$APP"
             OUT="$GITHUB_WORKSPACE/native-out/ios/${T// /_}"; mkdir -p "$OUT"
             for F in en es; do
               xcrun simctl spawn "$UDID" log stream --style compact --level debug --predicate 'process == "Vialog"' > "$OUT/$F-app.log" 2>&1 & LOGPID=$!
-              (cd "$OUT" && maestro --device "$UDID" test -e APP_ID=app.vialog.ios "$GITHUB_WORKSPACE/app/.maestro/$F.yaml" --format junit --output "$OUT/$F-junit.xml" --debug-output "$OUT/$F-debug") || { FAIL=1; echo "::group::$T $F failed: last steps"; python3 "$GITHUB_WORKSPACE/app/.maestro/steps.py" "$OUT/$F-debug" | tail -70; echo "::endgroup::"; echo "::group::$T $F failed: on-screen text"; maestro --device "$UDID" hierarchy 2>/dev/null | grep -oE '"(accessibilityText|text|resource-id)" *: *"[^"]+"' | head -80; echo "::endgroup::"; echo "::group::$T $F failed: app log"; grep -iE "ReactNativeJS|javascript|exception|error|warn|notification|present|modal" "$OUT/$F-app.log" | grep -viE "CFNetwork|nw_|boringssl|tcp_|quic" | tail -80; echo "::endgroup::"; }
+              RUN() { (cd "$OUT" && maestro --device "$UDID" test -e APP_ID=app.vialog.ios "$GITHUB_WORKSPACE/app/.maestro/$F.yaml" --format junit --output "$OUT/$F-junit.xml" --debug-output "$OUT/$F-debug"); }
+              # if the test driver never started (simulator still settling), that is not an app failure: try once more
+              RUN || { find "$OUT/$F-debug" -name 'commands*.json' 2>/dev/null | grep -q . || { echo "Driver did not start on $T, retrying $F"; sleep 30; rm -rf "$OUT/$F-debug"; RUN; }; } || { FAIL=1; echo "::group::$T $F failed: last steps"; python3 "$GITHUB_WORKSPACE/app/.maestro/steps.py" "$OUT/$F-debug" | tail -70; echo "::endgroup::"; echo "::group::$T $F failed: on-screen text"; maestro --device "$UDID" hierarchy 2>/dev/null | grep -oE '"(accessibilityText|text|resource-id)" *: *"[^"]+"' | head -80; echo "::endgroup::"; echo "::group::$T $F failed: app log"; grep -iE "ReactNativeJS|javascript|exception|error|warn|notification|present|modal" "$OUT/$F-app.log" | grep -viE "CFNetwork|nw_|boringssl|tcp_|quic" | tail -80; echo "::endgroup::"; }
               kill $LOGPID 2>/dev/null || true
             done
             xcrun simctl shutdown "$UDID"

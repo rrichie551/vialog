@@ -66,10 +66,11 @@ name: Vialog core flow (en)
 - inputText: "0.5"
 - runFlow: hide-kbd.yaml
 - takeScreenshot: en-03-medication-form
-- scrollUntilVisible:
-    element: "Save"
-- waitForAnimationToEnd
-- tapOn: "Save"
+- runFlow:
+    file: save-sheet.yaml
+    env:
+      SAVE: "Save"
+      OPEN: "New medication"
 # log a dose with site + side effect + hunger
 - tapOn: "Log dose"
 - scrollUntilVisible:
@@ -87,10 +88,10 @@ name: Vialog core flow (en)
 - takeScreenshot: en-04-dose-form
 # a tap during scroll momentum can land on the footer and save early: only save if the form is still open
 - runFlow:
-    when:
-      visible: "Save"
-    commands:
-      - tapOn: "Save"
+    file: save-sheet.yaml
+    env:
+      SAVE: "Save"
+      OPEN: "Log dose · .*"
 - assertVisible: "Logged at.*"
 - takeScreenshot: en-05-today
 # free limit opens paywall, simulated purchase unlocks Pro
@@ -143,34 +144,53 @@ name: Vialog core flow (en)
     text: "Test B"
 - scrollUntilVisible:
     element: "Every N days"
+    centerElement: true
 - waitForAnimationToEnd
 - tapOn: "Every N days"
 - scrollUntilVisible:
     element:
       id: "vial-switch"
+    centerElement: true
 - waitForAnimationToEnd
 - tapOn:
     id: "vial-switch"
 - scrollUntilVisible:
     element:
       id: "vial-total"
+    centerElement: true
 - waitForAnimationToEnd
 - tapOn:
     id: "vial-total"
 - inputText: "10"
+- runFlow:
+    when:
+      notVisible:
+        id: "vial-total"
+        text: "10"
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "vial-total"
+      - eraseText
+      - inputText: "10"
+- assertVisible:
+    id: "vial-total"
+    text: "10"
 - runFlow: hide-kbd.yaml
-- scrollUntilVisible:
-    element: "Save"
-- waitForAnimationToEnd
-- tapOn: "Save"
+- runFlow:
+    file: save-sheet.yaml
+    env:
+      SAVE: "Save"
+      OPEN: "New medication"
 - scrollUntilVisible:
     element: "Log dose"
 - waitForAnimationToEnd
 - tapOn: "Log dose"
-- scrollUntilVisible:
-    element: "Save"
-- waitForAnimationToEnd
-- tapOn: "Save"
+- runFlow:
+    file: save-sheet.yaml
+    env:
+      SAVE: "Save"
+      OPEN: "Log dose · .*"
 - scrollUntilVisible:
     element: ".*4 doses left.*"
 - waitForAnimationToEnd
