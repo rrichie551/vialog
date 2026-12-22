@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -45,7 +45,15 @@ function Shell() {
   const fontsReady = fontsLoaded || !!fontError;
   const { t, settings, ready } = store;
   const [tab, setTab] = useState<Tab>((q?.get('tab') as Tab) || 'today');
-  const [modal, setModal] = useState<ModalState>(null);
+  const [modal, setModalState] = useState<ModalState>(null);
+  // Each opened sheet gets a fresh native modal. Re-presenting the same iOS modal right after
+  // another one closed (paywall, then the medication form) left its text fields unable to take typing.
+  const [modalKey, setModalKey] = useState(0);
+  const openRef = useRef(false);
+  const setModal = useCallback((m: ModalState) => {
+    if (m && !openRef.current) setModalKey(k => k + 1); // only when opening from closed, not when swapping content
+    openRef.current = !!m; setModalState(m);
+  }, []);
   const [rcPro, setRcPro] = useState(false);
   const pro = rcPro || !!settings.devPro;
 
@@ -69,12 +77,12 @@ function Shell() {
 
   const requirePro = useCallback((fn: () => void, reason?: string) => {
     if (pro) fn(); else setModal({ type: 'paywall', reason });
-  }, [pro]);
+  }, [pro, setModal]);
 
   const nav = useMemo(() => ({
     pro, setPro: (v: boolean) => { setRcPro(v); store.setSettings({ devPro: v }); },
     open: setModal, close: () => setModal(null), requirePro,
-  }), [pro, requirePro, store.setSettings]);
+  }), [pro, requirePro, setModal, store.setSettings]);
 
   if (!ready || !fontsReady) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
 
@@ -114,7 +122,7 @@ function Shell() {
           })}
         </SafeAreaView>
       </SafeAreaView>
-      <Modal visible={!!modal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setModal(null)}>
+      <Modal key={modalKey} visible={!!modal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setModal(null)}>
         {modal?.type === 'protocol' && <ProtocolEditor protocol={modal.protocol} />}
         {modal?.type === 'dose' && <LogDose protocolId={modal.protocolId} />}
         {modal?.type === 'paywall' && <Paywall reason={modal.reason} onDone={() => setModal(null)} />}
