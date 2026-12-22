@@ -34,7 +34,8 @@ export default function Paywall({ onDone, reason }: { onDone: () => void; reason
       const ok = await purchase(plan);
       if (ok) {
         nav.setPro(true);
-        if (plan.hasTrial) scheduleTrialReminder(t).catch(() => {});
+        // a simulated purchase starts no real trial, so there is nothing to remind about
+        if (plan.hasTrial && !MOCK) scheduleTrialReminder(t).catch(() => {});
         onDone();
       }
     } catch (e: any) {
