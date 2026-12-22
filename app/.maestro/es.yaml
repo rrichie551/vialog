@@ -163,6 +163,8 @@ name: Vialog core flow (es)
 - tapOn:
     id: "vial-total"
 - inputText: "10"
+# check only once the keyboard is closed, so the keyboard cannot hide the field
+- runFlow: hide-kbd.yaml
 - runFlow:
     when:
       notVisible:
@@ -174,10 +176,10 @@ name: Vialog core flow (es)
           id: "vial-total"
       - eraseText
       - inputText: "10"
+      - runFlow: hide-kbd.yaml
 - assertVisible:
     id: "vial-total"
     text: "10"
-- runFlow: hide-kbd.yaml
 - runFlow:
     file: save-sheet.yaml
     env:
