@@ -45,7 +45,7 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
           # Maestro grants iOS permissions (notifications) at launch through applesimutils
-          brew tap wix/brew && brew install applesimutils || echo "applesimutils not installed"
+          brew tap wix/brew && (brew trust wix/brew || true) && brew install wix/brew/applesimutils && applesimutils --version
       - name: Run flows on small and large iPhones
         run: |
           APP=ios/build/Build/Products/Release-iphonesimulator/Vialog.app
