@@ -124,11 +124,23 @@ name: Vialog core flow (en)
       - tapOn:
           id: "med-name"
       - inputText: "Test B"
+- assertVisible:
+    id: "med-name"
+    text: "Test B"
 - runFlow: hide-kbd.yaml
+- assertVisible:
+    id: "med-name"
+    text: "Test B"
 - tapOn:
     id: "med-dose"
 - inputText: "2"
+- assertVisible:
+    id: "med-dose"
+    text: "2"
 - runFlow: hide-kbd.yaml
+- assertVisible:
+    id: "med-name"
+    text: "Test B"
 - scrollUntilVisible:
     element: "Every N days"
 - waitForAnimationToEnd
