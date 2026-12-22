@@ -176,11 +176,11 @@ name: Vialog core flow (en)
 - waitForAnimationToEnd
 # history, then long-press delete restores the vial
 - tapOn: "Log"
-- assertVisible: "Semaglutide · 0.5 mg"
+- assertVisible: "Semaglutide · 0.5 mg.*"
 - takeScreenshot: en-06-history
-- longPressOn: "Test B · 2 mg"
+- longPressOn: "Test B · 2 mg.*"
 - tapOn: "(?i)(delete)"
-- assertNotVisible: "Test B · 2 mg"
+- assertNotVisible: "Test B · 2 mg.*"
 - tapOn: "Today"
 - scrollUntilVisible:
     element: ".*5 doses left.*"
