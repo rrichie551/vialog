@@ -1,5 +1,4 @@
-# Close the keyboard. Android has a system action. On iOS, tap the app's done button above the keypad
-# (absent when the simulator uses a hardware keyboard), then make a short drag, which also closes it.
+# Close the keyboard. Android has a system action. On iOS, a short drag closes it (the app dismisses on drag)
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -11,9 +10,6 @@ appId: ${APP_ID}
     when:
       platform: iOS
     commands:
-      - tapOn:
-          id: "kbd-done"
-          optional: true
       - swipe:
           start: "50%, 45%"
           end: "50%, 55%"
